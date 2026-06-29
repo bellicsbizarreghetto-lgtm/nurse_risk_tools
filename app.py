@@ -11,6 +11,7 @@ Run with:
 import streamlit as st
 
 from rules import classify_event
+from storage import save_result
 
 RISK_EMOJI = {"Low": "🟢", "Medium": "🟡", "High": "🔴"}
 
@@ -42,8 +43,20 @@ def main() -> None:
             st.warning("Please enter an incident memo before analyzing.")
             return
 
-        result = classify_event(incident_text)
+        # Store in session state so the result survives the rerun triggered by
+        # the "Save result" button below.
+        st.session_state["result"] = classify_event(incident_text)
+        st.session_state["input_text"] = incident_text
+
+    # Render the most recent analysis (if any) and offer to save it.
+    if "result" in st.session_state:
+        result = st.session_state["result"]
         _render_result(result)
+
+        st.divider()
+        if st.button("Save result"):
+            path = save_result(st.session_state["input_text"], result)
+            st.success(f"Saved to {path}")
 
 
 def _render_result(result: dict) -> None:
