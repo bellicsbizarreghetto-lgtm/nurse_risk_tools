@@ -1,0 +1,4 @@
+# Core dependencies for nurse-risk-tools
+# Pin exact versions once the environment is set up (e.g. streamlit==1.x.y).
+streamlit
+pandas

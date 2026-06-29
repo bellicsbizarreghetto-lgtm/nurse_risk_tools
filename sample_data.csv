@@ -1,0 +1,9 @@
+incident_text,expected_categories,expected_risk_level
+"Two patients in the same room had similar names and a blood sample was almost drawn from the wrong patient before the barcode scan caught it.",patient identification,high
+"A nurse prepared the correct drug but nearly administered double the ordered dose; the error was noticed during a second check before giving it.",medication,high
+"A unit of packed red blood cells was started without completing the two-person bedside identity verification; transfusion was stopped within minutes with no reaction.",transfusion,high
+"Staff member entered an isolation room for a CRE-positive patient without donning a gown and gloves before realizing the precaution sign.",infection control,medium
+"A vial of a controlled narcotic was found unaccounted for at shift change and the count did not match the records.",narcotics / psychotropics,high
+"An infusion pump alarmed repeatedly and was later found to be malfunctioning; a backup pump was not immediately available on the unit.",equipment / supplies,medium
+"A newly hired nurse was assigned to perform a procedure outside their verified scope of practice during a short-staffed night shift.",staffing / scope of practice,medium
+"A verbal medication order was carried out but not documented in the chart until several hours later, creating a gap in the record.",documentation,low

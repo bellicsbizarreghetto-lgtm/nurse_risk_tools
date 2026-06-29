@@ -1,0 +1,13 @@
+# Python virtual environments
+venv/
+.venv/
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# Secrets / environment
+.env
+
+# Locally saved event data (not committed)
+events.csv
