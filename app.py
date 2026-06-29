@@ -11,7 +11,7 @@ Run with:
 import streamlit as st
 
 from rules import classify_event
-from storage import save_result
+from storage import load_results, save_result
 
 RISK_EMOJI = {"Low": "🟢", "Medium": "🟡", "High": "🔴"}
 
@@ -57,6 +57,37 @@ def main() -> None:
         if st.button("Save result"):
             path = save_result(st.session_state["input_text"], result)
             st.success(f"Saved to {path}")
+
+    _render_history()
+
+
+def _render_history() -> None:
+    """Show previously saved events, newest first."""
+    st.divider()
+    st.subheader("Saved event history")
+    st.caption(
+        "Saved data stays in a local file (events.csv) on this computer. "
+        "This is not a medical record system — do not store identifiable "
+        "patient, hospital, or staff information."
+    )
+
+    rows = load_results()
+    if not rows:
+        st.info("No saved events yet.")
+        return
+
+    # Newest first; compact columns for readability in a table.
+    table = [
+        {
+            "Timestamp": row["timestamp"],
+            "Incident": row["input_text"],
+            "Categories": ", ".join(row["categories"]),
+            "Risk level": row["risk_level"],
+            "Matched keywords": ", ".join(row["matched_keywords"]),
+        }
+        for row in reversed(rows)
+    ]
+    st.dataframe(table, use_container_width=True)
 
 
 def _render_result(result: dict) -> None:
