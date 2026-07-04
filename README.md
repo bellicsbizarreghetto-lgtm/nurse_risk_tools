@@ -1,32 +1,158 @@
 # nurse-risk-tools
 
-A small Streamlit MVP bundling clinical risk-scoring tools for nurses.
-See [PROJECT_BRIEF.md](PROJECT_BRIEF.md) for scope and [AGENTS.md](AGENTS.md) for architecture.
+**A rule-based near-miss / hospital risk event classifier for nurses, built as a Streamlit MVP.**
 
-> ⚠️ Prototype / educational use only. **Not a medical device.**
+A nurse pastes a short incident memo (Korean or English); the tool suggests risk
+categories, a risk level, an immediate action, a prevention plan, and a
+copy-pasteable QI/QPS report draft — then optionally saves the event locally for
+later review.
 
-## Setup
+> ⚠️ **This is not a medical device and not a clinical decision support tool.**
+> It is a rule-based prototype for documentation practice and portfolio
+> demonstration only. **Never enter identifiable patient, hospital, or staff
+> information.**
 
-```bash
-python -m venv venv
-venv\Scripts\activate        # Windows (PowerShell: venv\Scripts\Activate.ps1)
-pip install -r requirements.txt
+---
+
+## Problem statement
+
+Near-miss and risk events in hospitals are often captured as unstructured
+free-text memos. Turning those memos into structured, categorized incident
+reports is repetitive, time-consuming, and inconsistent between reporters —
+especially for bedside nurses who report events under time pressure. This MVP
+demonstrates how even simple, transparent rules can convert a raw memo into a
+structured draft: categories, risk level, immediate action, and prevention plan.
+
+## Target users
+
+- Nurses practicing structured **QI / QPS (Quality Improvement / Patient Safety)** incident documentation
+- Nurses building experience toward **infection control**, **insurance/claims review (심사)**, or **public-healthcare (보건직/공공의료)** roles
+- Anyone who wants a small, transparent example of rule-based text classification in a clinical-adjacent domain
+
+## Core workflow
+
+```
+memo  →  classify  →  display  →  save  →  review history
 ```
 
-## Run
+1. **Memo** — enter a short incident description (Korean or English)
+2. **Classify** — rule-based keyword matching assigns categories + risk level
+3. **Display** — categories, risk level, matched keywords, immediate action, prevention plan, and a QI/QPS report draft
+4. **Save** — append the result to a local `events.csv` (optional, one click)
+5. **Review history** — saved events shown in a table, newest first
 
-```bash
+## Current features
+
+- **8 risk categories:** patient identification, medication, transfusion,
+  infection control, narcotics / psychotropics, equipment / supplies,
+  staffing / scope of practice, documentation
+- **Bilingual keyword matching** (Korean + English), with word-boundary matching
+  for English tokens to prevent false positives (e.g. "ppe" does not match
+  inside "slipped")
+- **Risk level (Low / Medium / High)** from per-category base risk, with
+  severity-keyword escalation (e.g. 사망, cardiac arrest → High)
+- **Guidance output:** immediate action + prevention plan per matched category
+- **QI/QPS report draft** generated as copy-pasteable text
+- **Local CSV persistence** with saved-event history view
+- **Unit tests** covering category matching, risk levels, false-positive guards,
+  and the output schema
+
+## Tech stack
+
+| Layer | Choice |
+|-------|--------|
+| UI | Streamlit |
+| Classification | Pure Python, rule-based keyword matching (stdlib `re` only) |
+| Persistence | Local CSV via stdlib `csv` |
+| Tests | stdlib `unittest` |
+| Language | Python 3.13 |
+
+No external APIs, no LLM calls, no network access — everything runs locally.
+
+## Project structure
+
+```
+nurse_risk_tools/
+├── app.py            # Streamlit UI (thin layer: input → classify → display → save)
+├── rules.py          # Pure classification logic (no I/O, no UI imports)
+├── storage.py        # CSV persistence (save_result / load_results)
+├── test_rules.py     # unittest suite for the classifier
+├── sample_data.csv   # Fake example incidents (one per category)
+├── requirements.txt  # streamlit, pandas
+├── PROJECT_BRIEF.md  # MVP scope and goals
+└── AGENTS.md         # Architecture conventions for contributors/AI agents
+```
+
+The layering is deliberate: `rules.py` is pure (unit-testable in isolation),
+`storage.py` owns file I/O, and `app.py` stays a thin UI layer.
+
+## How to run locally
+
+```powershell
+# Windows PowerShell
+git clone <repo-url>
+cd nurse_risk_tools
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
 streamlit run app.py
 ```
 
-## Project layout
+The app opens at `http://localhost:8501`. Stop with `Ctrl+C`.
 
-| File | Purpose |
-|------|---------|
-| `app.py` | Streamlit UI entry point |
-| `rules.py` | Pure risk-scoring logic |
-| `storage.py` | Save/load assessment results |
-| `sample_data.csv` | Fake example data for testing |
+## How to run tests
 
-## Status
-Scaffold stage — files are placeholders, not yet implemented.
+```bash
+python -m unittest test_rules.py
+```
+
+## Example input
+
+```
+환자 팔찌 없이 병실 위치로 환자를 확인했고 동명이인 환자가 같은 병실에 있었다.
+```
+
+Result: **Patient identification**, risk level **High**, matched keywords
+`팔찌`, `동명이인`, plus an immediate action (re-verify identity with two
+identifiers), a prevention plan, and a ready-to-edit report draft.
+
+More fake examples for all 8 categories are in
+[sample_data.csv](sample_data.csv).
+
+## Privacy and safety limitations
+
+- **Not a medical device. Not clinical decision support.** Output is a
+  documentation aid for practice/demonstration, never a basis for clinical
+  decisions.
+- **Do not enter identifiable patient, hospital, or staff information.** The
+  app shows this warning prominently and stores data only in a local
+  `events.csv` (git-ignored, never committed).
+- **Rule-based ≠ intelligent.** The classifier only matches keywords it knows;
+  unmatched events must be reviewed manually. Categories and risk levels are
+  illustrative, not authoritative.
+- No authentication, no encryption, no multi-user support — local single-user
+  prototype only.
+
+## Future roadmap
+
+- [ ] CSV download/export button for the saved-event history
+- [ ] Expanded and configurable keyword tables (editable without code changes)
+- [ ] Monthly/weekly summary statistics view (events by category and risk level)
+- [ ] Korean UI labels with a language toggle
+- [ ] Optional LLM-assisted classification as a comparison mode (keeping the rule-based baseline)
+- [ ] Simple deployment (Streamlit Community Cloud) with fake-data-only demo mode
+
+## Portfolio / resume description
+
+**한국어 (Korean):**
+
+> 간호 근접오류(near-miss)·위험사건 메모를 8개 위험 카테고리와 위험도로 자동
+> 분류하고 QI/QPS 보고서 초안을 생성하는 규칙 기반 Streamlit 웹앱을 단독
+> 개발함 (Python, 한/영 키워드 매칭, 단위 테스트 및 로컬 CSV 이력 관리 포함).
+
+**English:**
+
+> Independently built a rule-based Streamlit web app that classifies nursing
+> near-miss/risk event memos into 8 risk categories with risk levels and
+> generates QI/QPS incident-report drafts (Python; bilingual Korean/English
+> keyword matching; unit-tested; local CSV event history).
