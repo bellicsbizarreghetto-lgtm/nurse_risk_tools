@@ -90,12 +90,12 @@ The layering is deliberate: `rules.py` is pure (unit-testable in isolation),
 
 ```powershell
 # Windows PowerShell
-git clone <repo-url>
+git clone https://github.com/bellicsbizarreghetto-lgtm/nurse_risk_tools.git
 cd nurse_risk_tools
 python -m venv venv
-.\venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-streamlit run app.py
+.\venv\Scripts\python.exe -m pip install --upgrade pip
+.\venv\Scripts\python.exe -m pip install -r requirements.txt
+.\venv\Scripts\python.exe -m streamlit run app.py
 ```
 
 The app opens at `http://localhost:8501`. Stop with `Ctrl+C`.
