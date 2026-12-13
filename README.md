@@ -57,6 +57,40 @@ memo  →  classify  →  display  →  save  →  review history
 - **Unit tests** covering category matching, risk levels, false-positive guards,
   and the output schema
 
+## Additional tool: IV infusion rate label (수액 주입 속도 라벨)
+
+A second Streamlit page (**IV Rate Label** in the sidebar) that turns an IV
+order into a bedside label. Enter the fluid volume and infusion time, and it
+shows the rate in **cc/hr** and **how many seconds per drop** to set on a
+gravity drip.
+
+- **Inputs:** fluid name (optional), volume (mL = cc), infusion time (hours +
+  minutes), IV set drop factor (20 / 15 / 10 / 60 gtt/mL, default 20), start
+  time (optional)
+- **Outputs:** cc/hr, seconds per drop, gtt/min, and the expected end time if
+  a start time is given
+- **Label:** on-screen preview with a checker signature line, a printable HTML
+  download (opens the print dialog), and plain text to copy
+- **Warnings:** drip faster than 1 drop/second (too fast to count by eye →
+  consider an infusion pump or recheck the order) or slower than 1 drop per
+  30 seconds (check line patency). Thresholds are constants at the top of
+  `iv_rate.py`.
+
+Formulas:
+
+```
+cc/hr        = volume (mL) ÷ time (hr)
+gtt/min      = cc/hr × drop factor (gtt/mL) ÷ 60
+sec per drop = 60 ÷ gtt/min = 3600 ÷ (cc/hr × drop factor)
+```
+
+Example: 1000 mL over 8 hours with a 20 gtt/mL set → **125 cc/hr**,
+41.7 gtt/min, **about 1 drop every 1.4 seconds**.
+
+> ⚠️ Same disclaimer as the classifier: this is a calculation aid, not a
+> medical device. Always verify against the order and your institution's
+> protocol before infusing.
+
 ## Tech stack
 
 | Layer | Choice |
@@ -77,6 +111,10 @@ nurse_risk_tools/
 ├── rules.py          # Pure classification logic (no I/O, no UI imports)
 ├── storage.py        # CSV persistence (save_result / load_results)
 ├── test_rules.py     # unittest suite for the classifier
+├── iv_rate.py        # Pure IV rate calculations (cc/hr, sec/drop, label text)
+├── test_iv_rate.py   # unittest suite for the IV rate calculator
+├── pages/
+│   └── 1_IV_Rate_Label.py  # Streamlit page for the IV rate label
 ├── sample_data.csv   # Fake example incidents (one per category)
 ├── requirements.txt  # streamlit, pandas
 ├── PROJECT_BRIEF.md  # MVP scope and goals
@@ -84,7 +122,9 @@ nurse_risk_tools/
 ```
 
 The layering is deliberate: `rules.py` is pure (unit-testable in isolation),
-`storage.py` owns file I/O, and `app.py` stays a thin UI layer.
+`storage.py` owns file I/O, and `app.py` stays a thin UI layer. The IV label
+follows the same split: `iv_rate.py` holds the math, the page under `pages/`
+only handles the UI.
 
 ## How to run locally
 
@@ -103,7 +143,7 @@ The app opens at `http://localhost:8501`. Stop with `Ctrl+C`.
 ## How to run tests
 
 ```bash
-python -m unittest test_rules.py
+python -m unittest test_rules.py test_iv_rate.py
 ```
 
 ## Example input
